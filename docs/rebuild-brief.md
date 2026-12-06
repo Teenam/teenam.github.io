@@ -107,15 +107,36 @@ These win over any look. If a visual idea breaks one, the idea goes.
 4. **Stops when unseen.** No drawing when the tab is hidden, the scene is scrolled away, or nothing is moving. With reduced motion turned on, nothing moves by itself.
 5. **Targets:** readable in under 1.5 s on an iPhone over 4G, 60 fps on the M2 Air, taps answered within 100 ms, Lighthouse performance 95 or more.
 
+## Loading in stages
+
+You asked for a site that shows the basics on a slow connection and morphs into the full scene as more arrives. It works. The trick that makes the morph smooth: **every stage draws the planets in the same places**, so each step changes how things are drawn, not where they are.
+
+| Stage | What you see | What it needs | Arrives |
+| --- | --- | --- | --- |
+| 1. Text | Your name and the project list, in a fallback font matched in size to the final one so nothing jumps when it swaps | The HTML page, about 10 KB | At once, even on 2G |
+| 2. Flat map | The solar system seen from straight above: flat circles on orbit lines in the final inks, labels in place, clickable. Drawn at build time as SVG inside the page | Part of the same HTML, no JavaScript | At once |
+| 3. Scene | The 3D scene draws its first frame from straight above, matching the flat map exactly, and fades in over it. Then the camera tilts down into the final angle while the sun lights the planets and the dither settles from coarse dots to fine | The scene script (under 60 KB) and the blue-noise texture | Usually under 1 s |
+| 4. Extras | Preview images in the cards, the share image, the comet | Loaded only when needed | Later or never |
+
+Rules that keep it smooth rather than jumpy:
+
+- **Fast connection: skip the show.** If the scene is ready within about 300 ms, the flat map never appears; the page goes straight to the settle-in motion.
+- **Never morph while someone is busy.** If a visitor has a card open or is scrolling the list when the scene arrives, the upgrade waits until they stop.
+- **Once, short.** The tilt-and-light morph runs once, about 0.8 s, and never in reverse.
+- **Judged by what arrives, not by guessing.** Browsers' connection-speed hints are missing in Safari, so the page upgrades when the script and texture actually load. Data saver or reduced motion keeps the flat map and skips the morph.
+- **A weak GPU stays flat.** If the first frames of the scene run slowly, it never fades in, so the visitor keeps the flat map rather than a stuttering 3D one.
+
+Cost: a small build script that draws the flat map from `projects.json` with the same layout code as the scene. The flat map is also the Star chart fallback, so one piece of work covers both.
+
 ## Plan
 
 1. **Search first** (`search-first`). Check: maintained dither shaders (blue-noise post passes, existing three.js and OGL examples), raw WebGL2 sphere rendering by ray-sphere tests, OGL, a blue-noise texture source, a curved-text-on-sphere technique, and existing solar-system portfolios for anything worth adopting. Name what was searched; choose the rung (adopt, wrap, adapt or build).
 2. **You answer** the open questions below.
 3. **Write `projects.json`** with real entries, your name and socials.
 4. **Build on a branch,** not over the live site. Project sites come from their own repos, so they keep working when the root site is replaced.
-5. **HTML list page first,** complete and fast on its own.
+5. **Stages 1 and 2 first:** the HTML list and the flat map, complete and fast on their own.
 6. **Scene on grey spheres:** camera framing, selection, fly-to, keyboard, links per planet. Screenshots on desktop and the mobile preset.
-7. **The look:** single light, dither pass at half resolution, inks, the name band on the sun, the comet.
+7. **The look and the morph:** single light, dither pass at half resolution, inks, the name band on the sun, the comet, then the flat-map-to-scene morph.
 8. **Check:** Lighthouse, frame rate on the Mac, a phone-sized run, keyboard-only walk, reduced motion.
 9. **Swap:** deploy to the root, keep the old site on a tag so it can come back.
 
@@ -140,6 +161,7 @@ What you asked and what was decided, so a new agent doesn't need the chat.
 | 2026-12-06 | Think of new features; keep the solar system idea | Fly-to with a card, a link per planet, keyboard, list view, meaningful distance and size, status on the surface, a comet for the newest update. Spaceships and social moons dropped |
 | 2026-12-06 | Performance first, don't trade responsiveness for looks | HTML first, under 60 KB of scene JavaScript, React + three.js ruled out, drawing stops when unseen |
 | 2026-12-06 | Note the exchanges in a doc, in the repo too | This section; repo copy at `docs/rebuild-brief.md` |
+| 2026-12-06 | Adapt to loading speed: show basics on a slow connection, morph smoothly into the full scene | Four stages that keep planets in the same places (text, flat map, scene, extras). Skip the flat map on fast loads, never morph mid-interaction, weak GPUs stay flat |
 
 ## Related notes (in the owner's vault)
 - Voiceover recording studio app — one of the project sites the hub links to, already served under this domain.
