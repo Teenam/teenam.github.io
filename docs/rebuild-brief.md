@@ -142,11 +142,23 @@ Cost: a small build script that draws the flat map from `projects.json` with the
 
 Then stop until you say go.
 
-## Open questions
+## Content (decided 2026-12-06)
 
-- Which name and social links go on it?
-- Which projects go on it? Suggested: Nghe (Japanese immersion feed app), the voice studio (Voiceover recording studio app), the photo site `My-website`. `hello-world` and `new-site` look empty enough to leave off.
-- Two inks or three? Two is bolder; three lets the sun stay warm.
+- **Name:** teenam, for now.
+- **Socials:** Instagram [@teenamty](https://www.instagram.com/teenamty/) and X [@teenamty](https://x.com/teenamty) (both checked live 2026-12-06), and YouTube. The YouTube link is still missing: `youtube.com/@teenamty` returns 404.
+- **Which projects:** only ones with an interface you can use. Clicking a planet must give you something to do, not a GitHub repo page. Checked 2026-12-06:
+
+| Project | Live at | On the hub? |
+| --- | --- | --- |
+| Nghe, Japanese clip feed (Japanese immersion feed app) | `teenam.github.io/kiku-poc/` | Yes |
+| Voice Studio (Voiceover recording studio app) | `teenam.github.io/voice-studio/` | Yes |
+| Photo portfolio (`My-website`) | `teenam.github.io/My-website/` | Yes |
+| `new-site`, `hello-world` | No Pages site (404) | No |
+| `ux-pocs` | Private repo, no public site | No, until something in it is published |
+
+Three planets is a small system. The layout must look deliberate at three and still work at ten, so new projects only need a line in `projects.json`.
+
+- **Inks:** three, as a test: paper `#F1E9DA`, sun `#FF8A3D`, cool `#6F8FD8`, on space `#0A0F1F`. Two inks stays the fallback if three looks busy.
 
 ## Exchanges so far
 
@@ -162,6 +174,7 @@ What you asked and what was decided, so a new agent doesn't need the chat.
 | 2026-12-06 | Performance first, don't trade responsiveness for looks | HTML first, under 60 KB of scene JavaScript, React + three.js ruled out, drawing stops when unseen |
 | 2026-12-06 | Note the exchanges in a doc, in the repo too | This section; repo copy at `docs/rebuild-brief.md` |
 | 2026-12-06 | Adapt to loading speed: show basics on a slow connection, morph smoothly into the full scene | Four stages that keep planets in the same places (text, flat map, scene, extras). Skip the flat map on fast loads, never morph mid-interaction, weak GPUs stay flat |
+| 2026-12-06 | Name teenam; socials Instagram, X (@teenamty) and YouTube; only projects with a usable interface; test three inks | Three planets: Nghe, Voice Studio, photo portfolio. YouTube link still needed |
 
 ## Related notes (in the owner's vault)
 - Voiceover recording studio app — one of the project sites the hub links to, already served under this domain.
