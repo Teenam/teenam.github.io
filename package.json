@@ -1,0 +1,27 @@
+{
+  "name": "teenam-hub",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Teenam/teenam.github.io.git"
+  },
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Teenam/teenam.github.io/issues"
+  },
+  "homepage": "https://github.com/Teenam/teenam.github.io#readme",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1"
+  },
+  "private": true
+}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><!--NAME--></title>
+<meta name="description" content="Projects by teenam, drawn as a solar system.">
+<meta name="theme-color" content="#0A0F1F">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header class="mast">
+  <h1 class="wordmark"><!--NAME--></h1>
+  <p class="intro" id="intro"><!--INTRO--></p>
+</header>
+<p class="key" aria-label="How to read the map">Closer to the sun: updated more recently.<br>Bigger: more finished.</p>
+<div class="stage" id="stage">
+  <!--FLAT-->
+  <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+  <div class="labels" id="labels"></div>
+</div>
+
+<section class="list" id="list" aria-label="Projects">
+  <ol><!--LIST--></ol>
+</section>
+
+<div class="foot">
+  <div class="foot-left">
+    <button class="text-button" id="toggle" type="button" aria-controls="list" aria-pressed="false">See as a list</button>
+  </div>
+  <nav class="socials" aria-label="Elsewhere"><!--SOCIALS--></nav>
+</div>
+
+<aside class="card" id="card" hidden aria-live="polite">
+  <button class="card-close" id="card-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </button>
+  <h2 class="card-name" id="card-name"></h2>
+  <p class="card-line" id="card-line"></p>
+  <p class="card-meta" id="card-meta"></p>
+  <div class="card-actions">
+    <a class="button-primary" id="card-open" href="#"></a>
+    <a class="button-plain" id="card-repo" href="#">Source</a>
+  </div>
+</aside>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
