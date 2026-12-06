@@ -169,3 +169,4 @@ What you asked and what was decided, so a new agent doesn't need the chat.
 - iOS interface design — the motion and layout rules the phone view should follow.
 - Reusable motion assets — the vault's existing notes on motion that holds up.
 - AI Hub — the other old project judged too sloppy to reuse; same clean-room rule.
+- Real-time shadow rendering — shadow methods, for planets shadowing each other under one light.
