@@ -1,17 +1,30 @@
+---
+type: synthesis
+created: 2026-12-06
+sources:
+  - "https://github.com/Teenam/teenam.github.io README, public/config.json, package.json, commit log (read 2026-12-06)"
+  - "https://teenam.github.io/ live site, desktop 1440×900 and mobile 375×812 (read 2026-12-06)"
+  - "GitHub API users/Teenam/repos: fork, archived, has_pages flags (read 2026-12-06)"
+  - "https://bundlephobia.com/api/size for three 0.187.0, @react-three/fiber 9.8.2, ogl 1.0.11 (read 2026-12-06)"
+aliases:
+  - teenam.github.io
+  - Solar system hub
+  - Portfolio landing page
+---
 
 # Portfolio solar system hub
 
 **`teenam.github.io` is your root GitHub Pages site: a 3D solar system where you are the sun and each project is a planet you can click to open. The old one looked like a default game-engine scene. The rebuild, on the `rebuild` branch since 2026-12-07, renders one sun-lit scene with a blue-noise dither in four inks, at 7.6 KB of gzipped JavaScript. Status: built and checked locally; not live until you approve the swap.**
 
-This file is the repo copy of the vault note "Portfolio solar system hub" (the owner's Obsidian vault). Read it before building. When one changes, change the other.
+A copy of this brief, without vault links, lives in the repo at `docs/rebuild-brief.md` so a build agent working there has it. When one changes, change the other.
 
 ## Clean-room boundary
 
-What was read: the README, `public/config.json`, `package.json`, the commit messages and the live site. `src/` was not opened, and the rebuild must not open it either. This page describes behaviour and look, not code. Same rule as AI Hub: the old code is not a starting point.
+What was read: the README, `public/config.json`, `package.json`, the commit messages and the live site. `src/` was not opened, and the rebuild must not open it either. This page describes behaviour and look, not code. Same rule as [[AI Hub]]: the old code is not a starting point.
 
 ## What it is for
 
-One job: **a front door to everything you make.** Someone lands on `teenam.github.io`, sees all your projects at once as one picture, and can open any of them in a click. Your project sites already live under this domain, for example `teenam.github.io/voice-studio` (Voiceover recording studio app) and `teenam.github.io/kiku-poc` (Japanese immersion feed app), so the hub is the map that ties them together.
+One job: **a front door to everything you make.** Someone lands on `teenam.github.io`, sees all your projects at once as one picture, and can open any of them in a click. Your project sites already live under this domain, for example `teenam.github.io/voice-studio` ([[Voiceover recording studio app]]) and `teenam.github.io/kiku-poc` ([[Japanese immersion feed app]]), so the hub is the map that ties them together.
 
 ## What it does now
 
@@ -130,7 +143,7 @@ Cost: a small build script that draws the flat map from `projects.json` with the
 
 ## Build (2026-12-07)
 
-On branch `rebuild` of `Teenam/teenam.github.io`, started empty (no old code), local copy `~/Developer/teenam.github.io`, dev server `teenam-hub` on port 5200. `main` and the live site are untouched.
+On branch `rebuild` of `Teenam/teenam.github.io`, started empty (no old code), local copy `~/Developer/teenam.github.io`, dev server `teenam-hub` on port 5200. Live since 2026-12-07: the tree was copied to `main` and deploys through a GitHub Actions workflow; the old site stays on tag `old-site`. Font subset to 35 KB. Gradients are used only where they do a job (eased scrims, a stage-tag tint, a paper falloff), after a side-by-side comparison with mymind; see [[Gradient craft]].
 
 | Part | What it does |
 | --- | --- |
@@ -167,8 +180,8 @@ Then stop until you say go.
 
 | Project | Live at | On the hub? |
 | --- | --- | --- |
-| Nghe, Japanese clip feed (Japanese immersion feed app) | `teenam.github.io/kiku-poc/` | Yes |
-| Voice Studio (Voiceover recording studio app) | `teenam.github.io/voice-studio/` | Yes |
+| Nghe, Japanese clip feed ([[Japanese immersion feed app]]) | `teenam.github.io/kiku-poc/` | Yes |
+| Voice Studio ([[Voiceover recording studio app]]) | `teenam.github.io/voice-studio/` | Yes |
 | Photo portfolio (`My-website`) | `teenam.github.io/My-website/` | Yes |
 | `new-site`, `hello-world` | No Pages site (404) | No |
 | `ux-pocs` | Private repo, no public site | No, until something in it is published |
@@ -193,12 +206,14 @@ What you asked and what was decided, so a new agent doesn't need the chat.
 | 2026-12-06 | Adapt to loading speed: show basics on a slow connection, morph smoothly into the full scene | Four stages that keep planets in the same places (text, flat map, scene, extras). Skip the flat map on fast loads, never morph mid-interaction, weak GPUs stay flat |
 | 2026-12-06 | Name teenam; socials Instagram, X (@teenamty) and YouTube; only projects with a usable interface; test three inks | Three planets: Nghe, Voice Studio, photo portfolio. YouTube link still needed |
 | 2026-12-07 | "You haven't added a dithering filter; still unprofessional. Overhaul the design, avoid AI taste" | Nothing had been built yet; the live site was still the old one. Taken as go: rebuilt clean-room on the `rebuild` branch with the dither, the masthead and map key, the paper card, and fly-to with the name wrapped round the planet |
+| 2026-12-07 | Don't make hard rules for the non-AI look; compare against mymind; gradients aren't the tell, bad ones are; subset the font; push live | Tells note rewritten as done-badly vs done-well with a mymind column. [[Gradient craft]] written from mymind, four tutorials and blogs. Stage tag and eased oklch scrims added. Font 90 → 35 KB. Pushed live; old site on tag `old-site` |
 
-## Related notes (in the owner's vault)
-- Voiceover recording studio app — one of the project sites the hub links to, already served under this domain.
-- Japanese immersion feed app — another project site under this domain.
-- iOS interface design — the motion and layout rules the phone view should follow.
-- Reusable motion assets — the vault's existing notes on motion that holds up.
-- AI-generated UI tells — the checklist the rebuild was held against.
-- AI Hub — the other old project judged too sloppy to reuse; same clean-room rule.
-- Real-time shadow rendering — shadow methods, for planets shadowing each other under one light.
+## Related
+- [[Voiceover recording studio app]] — one of the project sites the hub links to, already served under this domain.
+- [[Japanese immersion feed app]] — another project site under this domain.
+- [[iOS interface design]] — the motion and layout rules the phone view should follow.
+- [[Reusable motion assets]] — the vault's existing notes on motion that holds up.
+- [[AI-generated UI tells]] — the checklist the rebuild was held against.
+- [[AI Hub]] — the other old project judged too sloppy to reuse; same clean-room rule.
+- [[Gradient craft]] — how the scrims, tag tint and card falloff were built.
+- [[Real-time shadow rendering]] — shadow methods, for planets shadowing each other under one light.
