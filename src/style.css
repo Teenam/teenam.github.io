@@ -36,8 +36,10 @@ html, body { margin: 0; height: 100%; }
 body {
   background: var(--space);
   color: var(--paper);
-  font: 400 15px/1.45 "Archivo", "Archivo fallback", system-ui, sans-serif;
-  font-stretch: 100%;
+  font-family: "Archivo", "Archivo fallback", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
