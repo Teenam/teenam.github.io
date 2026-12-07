@@ -1,0 +1,67 @@
+{
+  "name": "teenam",
+  "intro": "Things I've built. Pick a planet to try one.",
+  "socials": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/teenamty/"
+    },
+    {
+      "label": "X",
+      "url": "https://x.com/teenamty"
+    }
+  ],
+  "projects": [
+    {
+      "id": "voice-studio",
+      "name": "Voice Studio",
+      "line": "Record a voiceover one line at a time, with a teleprompter that follows your voice.",
+      "status": "Works on a Mac; iPhone not tested yet.",
+      "updated": "2026-12-06",
+      "url": "https://teenam.github.io/voice-studio/",
+      "repo": "https://github.com/Teenam/voice-studio",
+      "size": 0.8,
+      "inks": [
+        0,
+        1,
+        3
+      ],
+      "pattern": 1,
+      "stage": "Prototype"
+    },
+    {
+      "id": "nghe",
+      "name": "Nghe",
+      "line": "Short Japanese clips from native YouTube channels. Tap a word to look it up, review it later.",
+      "status": "Version 5, built for iPhone.",
+      "updated": "2026-12-06",
+      "url": "https://teenam.github.io/kiku-poc/",
+      "repo": "https://github.com/Teenam/kiku-poc",
+      "size": 1.0,
+      "inks": [
+        0,
+        2,
+        3
+      ],
+      "pattern": 0,
+      "stage": "Live"
+    },
+    {
+      "id": "photos",
+      "name": "Photos",
+      "line": "A collection of my photographs.",
+      "status": "A finished site.",
+      "updated": "2025-12-04",
+      "url": "https://teenam.github.io/My-website/",
+      "repo": "https://github.com/Teenam/My-website",
+      "size": 0.9,
+      "inks": [
+        0,
+        1,
+        2
+      ],
+      "pattern": 2,
+      "stage": "Finished"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+/* Tokens. Four colours, each with one job:
+   space  — the background and dark sides of planets
+   cool   — orbits, rim light, secondary text
+   sun    — the sun's glow and the one primary action
+   paper  — lit surfaces, main text, the project card */
+:root {
+  --space: #0A0F1F;
+  --cool: #6F8FD8;
+  --sun: #FF8A3D;
+  --paper: #F1E9DA;
+  --paper-dim: rgba(241, 233, 218, 0.62);
+  --edge: max(20px, env(safe-area-inset-left));
+  --edge-b: max(20px, env(safe-area-inset-bottom));
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
+  font-display: swap;
+}
+/* Fallback sized to Archivo so nothing jumps when the font arrives */
+@font-face {
+  font-family: "Archivo fallback";
+  src: local("Arial");
+  size-adjust: 103%;
+  ascent-override: 88%;
+  descent-override: 21%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--space);
+  color: var(--paper);
+  font: 400 15px/1.45 "Archivo", "Archivo fallback", system-ui, sans-serif;
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; border-radius: 2px; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- stage: flat map, then the scene on top ---------------------------- */
+.stage { position: fixed; inset: 0; z-index: 0; }
+.mast, .key, .foot, .card { z-index: 2; }
+
+/* Scrims behind the corner text. Eased stops (no hard edge where the
+   gradient ends) and interpolated in oklch; the starfield's grain hides banding. */
+.stage::before, .stage::after {
+  content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none;
+}
+.stage::before {
+  top: 0; height: 180px;
+  background: linear-gradient(in oklch to bottom,
+    rgb(10 15 31 / 0.78) 0%, rgb(10 15 31 / 0.66) 19%, rgb(10 15 31 / 0.5) 34%,
+    rgb(10 15 31 / 0.33) 47%, rgb(10 15 31 / 0.18) 60%, rgb(10 15 31 / 0.07) 75%, rgb(10 15 31 / 0) 100%);
+}
+.stage::after {
+  bottom: 0; height: 160px;
+  background: linear-gradient(in oklch to top,
+    rgb(10 15 31 / 0.8) 0%, rgb(10 15 31 / 0.68) 19%, rgb(10 15 31 / 0.51) 34%,
+    rgb(10 15 31 / 0.34) 47%, rgb(10 15 31 / 0.18) 60%, rgb(10 15 31 / 0.07) 75%, rgb(10 15 31 / 0) 100%);
+}
+.labels { z-index: 2; }
+.list { z-index: 1; }
+.flat, .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.flat {
+  /* On a fast load the scene arrives first and the map never shows */
+  opacity: 0;
+  animation: show 0s linear 300ms forwards;
+}
+.flat .orbit { fill: none; stroke: var(--cool); stroke-width: 0.012; stroke-dasharray: 0.03 0.05; opacity: 0.8; }
+.flat-sun { fill: var(--paper); }
+.flat-name {
+  fill: var(--paper); font-weight: 800; font-stretch: 125%; dominant-baseline: central;
+}
+.flat-planet circle { transition: opacity 150ms var(--ease-out); }
+.flat-planet:hover circle { opacity: 0.8; }
+@keyframes show { to { opacity: 1; } }
+
+.scene {
+  opacity: 0;
+  transition: opacity 220ms linear;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+body.scene-on .scene { opacity: 1; }
+body.scene-on .flat { animation: none; opacity: 0; transition: opacity 220ms linear 220ms; }
+body.scene-early .flat { visibility: hidden; }
+
+/* ---- planet labels ----------------------------------------------------- */
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.label {
+  position: absolute; left: 0; top: 0;
+  pointer-events: auto;
+  border: 0; background: none; padding: 6px 4px; margin: 0;
+  color: var(--paper);
+  font: inherit; font-size: 14px; font-weight: 560; font-stretch: 112%;
+  line-height: 1; white-space: nowrap; cursor: pointer;
+  transform: translate3d(var(--x), var(--y), 0) translateY(-50%);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out), color 120ms var(--ease-out);
+}
+body.labels-on .label { opacity: 1; }
+.label:hover, .label[aria-current="true"] { color: var(--sun); }
+body.has-selection .label { opacity: 0; pointer-events: none; }
+body.has-selection .mast { opacity: 0; }
+
+/* ---- footer row -------------------------------------------------------- */
+.foot {
+  position: fixed; left: var(--edge); right: var(--edge); bottom: var(--edge-b);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  pointer-events: none;
+}
+.foot > * { pointer-events: auto; }
+.mast {
+  position: fixed; top: max(22px, env(safe-area-inset-top)); left: var(--edge);
+  pointer-events: none; transition: opacity 160ms var(--ease-out);
+}
+.wordmark { margin: 0 0 8px; font-size: 22px; line-height: 1; font-weight: 720; font-stretch: 125%; letter-spacing: -0.005em; }
+.intro { margin: 0; max-width: 26ch; font-size: 16px; line-height: 1.4; color: var(--paper-dim); }
+.key {
+  position: fixed; top: max(24px, env(safe-area-inset-top)); right: var(--edge); margin: 0;
+  font-size: 12px; line-height: 1.5; color: var(--cool); text-align: right;
+  pointer-events: none; transition: opacity 160ms var(--ease-out);
+}
+body.list-on .key, body.list-on .mast { opacity: 0; }
+.text-button {
+  border: 0; background: none; padding: 4px 0; margin: 0; cursor: pointer;
+  color: var(--paper-dim); font: inherit; font-size: 14px;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.text-button:hover { color: var(--paper); }
+.socials { display: flex; gap: 18px; font-size: 14px; }
+.socials a { color: var(--paper-dim); text-decoration: none; padding: 4px 0; }
+.socials a:hover { color: var(--paper); }
+body.has-selection .foot-left { opacity: 0; pointer-events: none; }
+.foot-left { transition: opacity 160ms var(--ease-out); }
+
+/* ---- project card: a printed paper plate ------------------------------- */
+.card {
+  position: fixed; left: var(--edge); bottom: var(--edge-b);
+  width: min(360px, calc(100vw - 2 * var(--edge)));
+  padding: 22px 22px 20px;
+  background: linear-gradient(in oklch 170deg, #F6F0E4 0%, var(--paper) 45%, #EBE1CE 100%);
+  color: var(--space);
+  border-radius: 6px;
+  transform-origin: bottom left;
+  animation: card-in 240ms var(--ease-out);
+}
+.card[hidden] { display: none; }
+@keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
+.card-close {
+  position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+  display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: none; color: var(--space); cursor: pointer;
+}
+.card-close:hover { background: rgba(10, 15, 31, 0.08); }
+.card-stage {
+  display: inline-block; margin: 0 0 12px; padding: 3px 10px 4px;
+  font-size: 12px; line-height: 1.2; font-weight: 560;
+  border: 1px solid currentColor; border-radius: 999px;
+  /* the tag's own hue, 10% at the top fading to nothing: a tint, not a fill */
+  background: linear-gradient(to bottom, color-mix(in oklch, currentColor 12%, transparent), transparent);
+}
+.card-stage[data-stage="live"] { color: #C4501A; }
+.card-stage[data-stage="prototype"] { color: #3F5FA8; }
+.card-stage[data-stage="finished"] { color: #4A4E5C; }
+.card-name { margin: 0 40px 10px 0; font-size: 30px; line-height: 1; font-weight: 760; font-stretch: 125%; letter-spacing: -0.01em; }
+.card-line { margin: 0 0 10px; font-size: 15px; line-height: 1.45; max-width: 36ch; }
+.card-meta { margin: 0 0 18px; font-size: 13px; color: rgba(10, 15, 31, 0.62); }
+.card-actions { display: flex; align-items: center; gap: 18px; }
+.button-primary {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px;
+  background: var(--space); color: var(--paper); text-decoration: none;
+  border-radius: 3px; font-weight: 600; font-size: 15px;
+}
+.button-primary:hover { background: #1B2440; }
+.button-plain { color: var(--space); font-size: 14px; text-underline-offset: 3px; }
+
+/* ---- list view --------------------------------------------------------- */
+.list {
+  position: fixed; inset: 0; overflow-y: auto;
+  padding: max(56px, env(safe-area-inset-top)) var(--edge) 120px;
+  background: var(--space);
+  visibility: hidden; opacity: 0;
+  transition: opacity 200ms var(--ease-out), visibility 0s linear 200ms;
+}
+body.list-on .list { visibility: visible; opacity: 1; transition: opacity 200ms var(--ease-out); }
+.list ol { list-style: none; margin: 0 auto; padding: 0; max-width: 640px; }
+.list li { padding: 26px 0; border-top: 1px solid rgba(111, 143, 216, 0.35); }
+.list li:last-child { border-bottom: 1px solid rgba(111, 143, 216, 0.35); }
+.list-name { font-size: clamp(30px, 6vw, 44px); line-height: 1; font-weight: 760; font-stretch: 125%; text-decoration: none; }
+.list-name:hover { color: var(--sun); }
+.list-line { margin: 12px 0 6px; max-width: 52ch; font-size: 16px; }
+.list-meta { margin: 0; font-size: 13px; color: var(--paper-dim); }
+body.list-on .labels, body.list-on .card { visibility: hidden; }
+/* Without JavaScript the list is the page */
+html:not(.js) .list { position: static; visibility: visible; opacity: 1; background: none; }
+html:not(.js) body { overflow: auto; }
+html:not(.js) .stage { position: relative; height: 70vh; }
+html:not(.js) .foot { position: static; padding: 0 var(--edge) var(--edge-b); }
+html:not(.js) .text-button { display: none; }
+
+@media (max-width: 560px) {
+  .key { display: none; }
+  .card { left: 0; right: 0; bottom: 0; width: auto; border-radius: 10px 10px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .socials { gap: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}

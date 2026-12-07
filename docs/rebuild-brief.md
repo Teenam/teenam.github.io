@@ -1,7 +1,7 @@
 
 # Portfolio solar system hub
 
-**`teenam.github.io` is your root GitHub Pages site: a 3D solar system where you are the sun and each project is a planet you can click to open. The idea works; the finish looks like a default game-engine scene. The rebuild keeps the solar system, renders it as one lit scene finished with a dithered print look, and gets lighter and faster than the current site, not heavier. Status: plan only, waiting for go.**
+**`teenam.github.io` is your root GitHub Pages site: a 3D solar system where you are the sun and each project is a planet you can click to open. The old one looked like a default game-engine scene. The rebuild, on the `rebuild` branch since 2026-12-07, renders one sun-lit scene with a blue-noise dither in four inks, at 7.6 KB of gzipped JavaScript. Status: built and checked locally; not live until you approve the swap.**
 
 This file is the repo copy of the vault note "Portfolio solar system hub" (the owner's Obsidian vault). Read it before building. When one changes, change the other.
 
@@ -128,6 +128,23 @@ Rules that keep it smooth rather than jumpy:
 
 Cost: a small build script that draws the flat map from `projects.json` with the same layout code as the scene. The flat map is also the Star chart fallback, so one piece of work covers both.
 
+## Build (2026-12-07)
+
+On branch `rebuild` of `Teenam/teenam.github.io`, started empty (no old code), local copy `~/Developer/teenam.github.io`, dev server `teenam-hub` on port 5200. `main` and the live site are untouched.
+
+| Part | What it does |
+| --- | --- |
+| `projects.json` | Name, intro line, socials, projects. Adding a project is one entry |
+| `src/layout.ts` | Orbits (newest closest), sizes, camera maths; shared by the build and the browser so the flat map and the 3D scene line up exactly |
+| `vite.config.ts` | Writes the project list and the flat SVG map into the HTML at build time (stages 1 and 2, no JavaScript needed) |
+| `src/shader.ts` | One WebGL2 pass: ray-traced sun and planets, light from the sun only, planet-on-planet shadows, dashed orbits, stars, blue-noise dither, name bands traced per pixel |
+| `src/main.ts` | Loading stages and the tilt morph, labels as real buttons, fly-to and the card, `#id` links, arrow keys, list view, a speed probe that keeps weak GPUs on the flat map |
+| `DESIGN.md`, `AGENTS.md` | Tokens with the reason for each; rules for the next agent |
+
+Checked in the browser pane at 1440×900, 1280×800 and 375×812: the morph, the name band on the sun, fly-to with the selected planet's name wrapped round it, hopping between planets with the arrow keys, the list view, the phone bottom sheet. Sizes: JavaScript 7.6 KB, CSS 2.1 KB, HTML 1.7 KB, noise 4 KB (all gzipped); the font is 90 KB and is the biggest file.
+
+Not done yet: YouTube link (missing), subsetting the font, the comet, status shown on the planet surface, previews in the card, the share image, a real-iPhone run, a Lighthouse score. The rung was **build**: the scene is only spheres and one shader, so a 3D library (OGL 34 KB, three.js 186 KB) would have added weight for nothing.
+
 ## Plan
 
 1. **Search first** (`search-first`). Check: maintained dither shaders (blue-noise post passes, existing three.js and OGL examples), raw WebGL2 sphere rendering by ray-sphere tests, OGL, a blue-noise texture source, a curved-text-on-sphere technique, and existing solar-system portfolios for anything worth adopting. Name what was searched; choose the rung (adopt, wrap, adapt or build).
@@ -175,11 +192,13 @@ What you asked and what was decided, so a new agent doesn't need the chat.
 | 2026-12-06 | Note the exchanges in a doc, in the repo too | This section; repo copy at `docs/rebuild-brief.md` |
 | 2026-12-06 | Adapt to loading speed: show basics on a slow connection, morph smoothly into the full scene | Four stages that keep planets in the same places (text, flat map, scene, extras). Skip the flat map on fast loads, never morph mid-interaction, weak GPUs stay flat |
 | 2026-12-06 | Name teenam; socials Instagram, X (@teenamty) and YouTube; only projects with a usable interface; test three inks | Three planets: Nghe, Voice Studio, photo portfolio. YouTube link still needed |
+| 2026-12-07 | "You haven't added a dithering filter; still unprofessional. Overhaul the design, avoid AI taste" | Nothing had been built yet; the live site was still the old one. Taken as go: rebuilt clean-room on the `rebuild` branch with the dither, the masthead and map key, the paper card, and fly-to with the name wrapped round the planet |
 
 ## Related notes (in the owner's vault)
 - Voiceover recording studio app — one of the project sites the hub links to, already served under this domain.
 - Japanese immersion feed app — another project site under this domain.
 - iOS interface design — the motion and layout rules the phone view should follow.
 - Reusable motion assets — the vault's existing notes on motion that holds up.
+- AI-generated UI tells — the checklist the rebuild was held against.
 - AI Hub — the other old project judged too sloppy to reuse; same clean-room rule.
 - Real-time shadow rendering — shadow methods, for planets shadowing each other under one light.
