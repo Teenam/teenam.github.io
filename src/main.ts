@@ -1,6 +1,7 @@
 import site from '../projects.json';
-import { planets, fitRadius, planetPos, camera, flatDistance, project, ray, hitSphere, FOCAL, type Planet, type Site } from './layout';
-import { VERT, FRAG } from './shader';
+import { planets, fitRadius, planetPos, moons, camera, flatDistance, project, ray, hitSphere, FOCAL, RING_N, type Planet, type Site } from './layout';
+import { VERT, FRAG, MAXP, MAXB, MAXS } from './shader';
+import { SPRITES, SATELLITE, spriteAtlas, labelAtlas, LABEL_H } from './sprites';
 
 const INKS = ['#0A0F1F', '#6F8FD8', '#FF8A3D', '#F1E9DA'];
 const S = site as Site;
@@ -12,10 +13,11 @@ const $ = (id: string) => document.getElementById(id)!;
 const canvas = $('scene') as HTMLCanvasElement;
 const labelsEl = $('labels');
 const card = $('card');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+// dev only: ?motion overrides the system's reduce-motion setting for testing
+const reduce = import.meta.env.DEV && location.search.includes('motion') ? { matches: false } : matchMedia('(prefers-reduced-motion: reduce)');
 const saveData = (navigator as any).connection?.saveData === true;
 
-type Scene = { onSelect(i: number): void; setPaused(p: boolean): void };
+type Scene = { onSelect(i: number): void; setPaused(p: boolean): void; wake(): void };
 let scene: Scene | null = null;
 
 // ---- selection, card, address ------------------------------------------------
@@ -47,7 +49,10 @@ function select(i: number, fromHash = false) {
   }
   scene?.onSelect(i);
 }
-const fromHash = () => select(PS.findIndex((p) => '#' + p.id === location.hash), true);
+const fromHash = () => {
+  if (location.hash === '#credits') { toggleList(true); $('credits').scrollIntoView(); return; }
+  select(PS.findIndex((p) => '#' + p.id === location.hash), true);
+};
 addEventListener('popstate', fromHash);
 $('card-close').addEventListener('click', () => select(-1));
 
@@ -76,12 +81,19 @@ function toggleList(on: boolean) {
 toggle.addEventListener('click', () => toggleList(!body.classList.contains('list-on')));
 
 // ---- labels: real buttons, positioned over the planets ----------------------
+// the scene draws them in pixel capitals; the buttons stay for taps, keys and screen readers
+const LAB = labelAtlas(PS.map((p) => p.name));
+const labGrid = PS.map(() => [0, 0]);
+let hover = -1;
 const labels = PS.map((p, i) => {
   const b = document.createElement('button');
   b.className = 'label';
   b.type = 'button';
   b.textContent = p.name;
+  b.style.setProperty('--w', `${LAB.widths[i] * 2}px`);
   b.addEventListener('click', () => select(selected === i ? -1 : i));
+  b.addEventListener('pointerenter', () => { hover = i; scene?.wake(); });
+  b.addEventListener('pointerleave', () => { if (hover === i) hover = -1; scene?.wake(); });
   labelsEl.appendChild(b);
   return b;
 });
@@ -90,10 +102,18 @@ function placeLabels(cam: ReturnType<typeof camera>, w: number, h: number, t: nu
     const c = planetPos(p, t);
     const s = project(c, cam, w, h);
     if (!s) return;
-    const rpx = (p.radius * FOCAL * h) / 2 / s[2];
+    const rpx = (p.radius * (p.extra === 'rings' ? 2.2 : 1.15) * FOCAL * h) / 2 / s[2];
+    // snap to the 2-px grid the scene draws on
+    const lw = LAB.widths[i] * 2;
+    // right of the planet, or under it when the screen edge is too close
+    const right = s[0] + rpx + 6 + lw <= w - 8;
+    const lx = right ? s[0] + rpx + 6 : Math.min(Math.max(s[0] - lw / 2, 8), w - 8 - lw);
+    const ly = right ? s[1] : s[1] + (p.radius * FOCAL * h) / 2 / s[2] + 14;
+    const gx = Math.round(lx / 2), gy = Math.round((h - ly) / 2 - LABEL_H / 2);
+    labGrid[i] = [gx, gy];
     const l = labels[i];
-    l.style.setProperty('--x', `${(s[0] + rpx + 8).toFixed(1)}px`);
-    l.style.setProperty('--y', `${s[1].toFixed(1)}px`);
+    l.style.setProperty('--x', `${gx * 2}px`);
+    l.style.setProperty('--y', `${h - (gy + LABEL_H) * 2}px`);
   });
 }
 // before the scene, labels follow the flat map
@@ -178,18 +198,28 @@ async function startScene() {
   gl.activeTexture(gl.TEXTURE1);
   textTexture(gl, S.name.toUpperCase(), 2048, 112, 3);
   let selTex: WebGLTexture | null = null;
-  gl.uniform1i(U('uNoise'), 0);
-  gl.uniform1i(U('uSunText'), 1);
-  gl.uniform1i(U('uSelText'), 2);
+  const r8 = (unit: number, w: number, h: number, data: Uint8Array) => {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  };
+  const atlas = spriteAtlas();
+  r8(3, atlas.w, atlas.h, atlas.data);
+  r8(4, LAB.w, LAB.h, LAB.data);
+  ['uNoise', 'uSunText', 'uSelText', 'uSprites', 'uLabels'].forEach((n, i) => gl.uniform1i(U(n), i));
+  gl.uniform2fv(U('uSpSize'), atlas.sizes);
 
   const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
   gl.uniform3fv(U('uInk'), INKS.flatMap(rgb));
-  gl.uniform1i(U('uN'), PS.length);
-  gl.uniform1fv(U('uOrbit'), new Float32Array(10).map((_, i) => PS[i]?.orbit ?? 0));
-  gl.uniform4fv(U('uPlInfo'), new Float32Array(40).map((_, k) => {
-    const p = PS[(k / 4) | 0]; if (!p) return 0;
-    return k % 4 === 3 ? p.pattern : p.inks[k % 4];
-  }));
+  gl.uniform3fv(U('uSpCol'), SPRITES.flatMap((sp) => sp.colors.flatMap(rgb)));
+  const NP = Math.min(PS.length, MAXP);
+  gl.uniform1i(U('uN'), NP);
+  gl.uniform1fv(U('uOrbit'), PS.slice(0, NP).map((p) => p.orbit));
+  gl.uniform3fv(U('uPlCol'), PS.slice(0, NP).flatMap((p) => p.colors.flatMap(rgb)));
+  gl.uniform4fv(U('uPlInfo'), PS.slice(0, NP).flatMap((p, i) => [p.pattern, p.extra === 'rings' ? 1 : 0, p.clouds, 1.7 * i + 0.3]));
+  gl.uniform3fv(U('uRingN'), RING_N);
   gl.uniform1f(U('uFocal'), FOCAL);
 
   // ---- sizing: one canvas pixel per CSS pixel; the dither cell is 2 CSS px
@@ -212,6 +242,9 @@ async function startScene() {
   let simT = 0, simRate = reduce.matches ? 0 : 1, lastNow = performance.now();
   let cell = 8;
   let paused = false, dirty = true, running = false;
+  const FLY = 3.4; // camera ease rate; lower is a slower fly-to (the card keeps its own speed)
+  const t0 = performance.now();
+  let labA = 0;
   let selEase = 0, selFrom = [0, 0, 0], selAz = 0, selR = 0.4;
   const currentCam = () => {
     const k = ease(selEase);
@@ -246,12 +279,12 @@ async function startScene() {
     // fly to the selected planet
     const goal = selected >= 0 ? 1 : 0;
     const prevEase = selEase;
-    selEase = lerp(selEase, goal, Math.min(dt * 5, 1));
+    selEase = lerp(selEase, goal, Math.min(dt * FLY, 1));
     if (Math.abs(selEase - goal) > 0.001) moving = true; else selEase = goal;
     if (selected >= 0) selFrom = planetPos(PS[selected], simT);
     // the look-at point glides, so hopping between planets is one smooth move
     const goalT = selected >= 0 ? selFrom : [0, 0, 0];
-    const kT = Math.min(dt * 5, 1);
+    const kT = Math.min(dt * FLY, 1);
     target = target.map((v, i) => v + (goalT[i] - v) * kT);
     if (Math.hypot(...target.map((v, i) => v - goalT[i])) > 0.002) moving = true;
 
@@ -260,28 +293,43 @@ async function startScene() {
       const goalAz = Math.atan2(-selFrom[0], -selFrom[2]) + 1.25;
       // turn the short way round, eased, when hopping between planets
       const dAz = Math.atan2(Math.sin(goalAz - selAz), Math.cos(goalAz - selAz));
-      selAz = prevEase < 0.02 ? goalAz : selAz + dAz * Math.min(dt * 5, 1);
+      selAz = prevEase < 0.02 ? goalAz : selAz + dAz * Math.min(dt * FLY, 1);
       if (Math.abs(dAz) > 0.002) moving = true;
       selR = PS[selected].radius;
     }
     const cam = currentCam();
+    placeLabels(cam, w, h, simT);
 
     gl.uniform3fv(U('uCamPos'), cam.pos);
     gl.uniform3fv(U('uCamR'), cam.r);
     gl.uniform3fv(U('uCamU'), cam.u);
     gl.uniform3fv(U('uCamF'), cam.f);
-    gl.uniform4fv(U('uPl'), new Float32Array(40).map((_, k) => {
-      const i = (k / 4) | 0, p = PS[i]; if (!p) return 0;
-      if (k % 4 === 3) return p.radius;
-      return planetPos(p, simT)[k % 4];
-    }));
+    const bodies = PS.slice(0, NP).map((p) => [...planetPos(p, simT), p.radius]);
+    PS.slice(0, NP).forEach((p) => bodies.push(...moons(p, simT)));
+    bodies.length = Math.min(bodies.length, MAXB);
+    gl.uniform4fv(U('uB'), bodies.flat());
+    gl.uniform1i(U('uNB'), bodies.length);
+    const sp = sprites(simT, cam);
+    gl.uniform1i(U('uNS'), sp.length / 8);
+    if (sp.length) {
+      gl.uniform4fv(U('uSp'), sp.filter((_, k) => k % 8 < 4));
+      gl.uniform4fv(U('uSpB'), sp.filter((_, k) => k % 8 >= 4));
+    }
+    const labGoal = selected >= 0 || !body.classList.contains('labels-on') ? 0 : 1;
+    labA = lerp(labA, labGoal, Math.min(dt * 6, 1));
+    if (Math.abs(labA - labGoal) > 0.01) moving = true; else labA = labGoal;
+    gl.uniform4fv(U('uLab'), PS.slice(0, NP).flatMap((_, i) => [labGrid[i][0], labGrid[i][1], LAB.widths[i], labA]));
+    gl.uniform1i(U('uHover'), hover);
     gl.uniform1i(U('uSel'), selEase > 0.02 ? selected : -1);
     gl.uniform1f(U('uCell'), cell);
+    // tilt the name band so the default camera sees it from ~17° above, like a globe logo
+    const tilt = finalElev() - 0.3;
+    gl.uniform3f(U('uSunPole'), 0, Math.cos(tilt), -Math.sin(tilt));
     gl.uniform1f(U('uTime'), simT);
-    gl.uniform1f(U('uSunSpin'), reduce.matches ? 0.08 : now / 1000 * 0.012);
+    // a copy of the name faces the default view; it sways a little instead of turning away
+    gl.uniform1f(U('uSunSpin'), 1 / 6 + (reduce.matches ? 0 : Math.sin((now - t0) / 1000 * 0.25) * 0.035));
     gl.uniform1f(U('uSelSpin'), reduce.matches ? 0 : now / 1000 * 0.02);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    placeLabels(cam, w, h, simT);
     dirty = false;
 
     // the name band always turns unless motion is reduced
@@ -289,6 +337,55 @@ async function startScene() {
     if (moving || prevEase !== selEase) loop();
   };
   const loop = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+
+  // ---- ships: film-ship sprites flying between planets along arcs round the sun
+  type Ship = { type: number; a: Planet; b: Planet; t0: number; dur: number; h: number };
+  const shipTypes = SPRITES.map((_, i) => i).filter((i) => i !== SATELLITE);
+  let nextType = Math.floor(Math.random() * shipTypes.length);
+  const ships: (Ship | null)[] = [null, null];
+  const spawnAt = [2, 7];
+  const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+  const shipPos = (s: Ship, t: number, e: number) => {
+    const pa = planetPos(s.a, t), pb = planetPos(s.b, t);
+    const aA = Math.atan2(pa[2], pa[0]), ang = aA + wrap(Math.atan2(pb[2], pb[0]) - aA) * e;
+    const R = lerp(s.a.orbit, s.b.orbit, e);
+    return [Math.cos(ang) * R, Math.sin(Math.PI * e) * s.h, Math.sin(ang) * R];
+  };
+  const smooth = (x: number) => x * x * (3 - 2 * x);
+  const sprites = (t: number, cam: ReturnType<typeof camera>): number[] => {
+    const out: number[] = [];
+    const put = (pos: number[], type: number, next: number[] | null) => {
+      const s = project(pos, cam, w, h);
+      if (!s) return;
+      let ang = 0, mir = 0, dx = 0, dy = 0;
+      if (next) {
+        const n = project(next, cam, w, h);
+        if (n) { dx = n[0] - s[0]; dy = s[1] - n[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; }
+        const mode = SPRITES[type].mode;
+        if (mode === 1) ang = Math.atan2(dy, dx);
+        if (mode === 2) mir = dx < 0 ? 1 : 0;
+      }
+      out.push(s[0] * px, (h - s[1]) * px, s[2], type, ang, mir, dx, dy);
+    };
+    if (PS.length > 1) ships.forEach((s, k) => {
+      if (!s && t >= spawnAt[k]) {
+        const a = PS[Math.floor(Math.random() * PS.length)];
+        const others = PS.filter((p) => p !== a);
+        ships[k] = s = { type: shipTypes[nextType++ % shipTypes.length], a, b: others[Math.floor(Math.random() * others.length)], t0: t, dur: 10 + Math.random() * 6, h: (Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.4) };
+      }
+      if (!s) return;
+      const k01 = (t - s.t0) / s.dur;
+      if (k01 >= 1) { ships[k] = null; spawnAt[k] = t + 2 + Math.random() * 5; return; }
+      const e = smooth(k01);
+      put(shipPos(s, t, e), s.type, shipPos(s, t, smooth(Math.min(k01 + 0.01, 1))));
+    });
+    const sat = PS.find((p) => p.extra === 'satellite');
+    if (sat) {
+      const c = planetPos(sat, t), a = t * 0.45, R = sat.radius * 1.6;
+      put([c[0] + Math.cos(a) * R, Math.sin(a) * R * 0.35, c[2] + Math.sin(a) * R], SATELLITE, null);
+    }
+    return out.slice(0, MAXS * 8);
+  };
 
   scene = {
     onSelect(i) {
@@ -298,6 +395,7 @@ async function startScene() {
       loop();
     },
     setPaused(p) { paused = p; if (!p) { lastNow = performance.now(); loop(); } },
+    wake() { loop(); },
   };
   if (selected >= 0) scene.onSelect(selected);
 
@@ -323,7 +421,11 @@ async function startScene() {
     down = null;
     select(pick(e.clientX, e.clientY));
   });
-  canvas.addEventListener('pointermove', (e) => { canvas.style.cursor = pick(e.clientX, e.clientY) >= 0 ? 'pointer' : 'default'; });
+  canvas.addEventListener('pointermove', (e) => {
+    const i = pick(e.clientX, e.clientY);
+    canvas.style.cursor = i >= 0 ? 'pointer' : 'default';
+    if (i !== hover) { hover = i; loop(); }
+  });
   const pick = (x: number, y: number) => {
     const cam = currentCam();
     const rd = ray(x, y, cam, w, h);
