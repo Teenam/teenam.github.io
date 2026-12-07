@@ -30,7 +30,7 @@ Archivo (variable, width axis), self-hosted. One family; width carries the hiera
 Sentence case everywhere. Capitals only inside the scene's name bands, where they act as a logo.
 
 ## Shapes
-Radius by role: card 6 px (10 px top corners as a phone sheet), primary button 3 px, close button round. No shadows, no gradients, no glass.
+Radius by role: card 6 px (10 px top corners as a phone sheet), primary button 3 px, close button round. No shadows, no glass. Gradients only where they do a job: eased scrims behind corner text, a tint on the stage tag, a slight light falloff across the paper card. Mix them in oklch, ease the stops, and let dither or grain hide banding on large areas. A gradient that is only decoration (purple to blue at 135°) does not belong here.
 
 ## Motion
 - Load: flat map → tilt + light + dither settle, 1.1 s, ease-out, once.
