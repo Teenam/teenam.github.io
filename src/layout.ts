@@ -2,7 +2,7 @@
 // Planets sit in the y = 0 plane; the sun is at the origin.
 
 export type Project = {
-  id: string; name: string; line: string; status: string; updated: string;
+  id: string; name: string; line: string; stage: 'Live' | 'Prototype' | 'Finished'; status: string; updated: string;
   url: string; repo: string; size: number; inks: [number, number, number]; pattern: number;
 };
 export type Site = { name: string; intro: string; socials: { label: string; url: string }[]; projects: Project[] };

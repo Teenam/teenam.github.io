@@ -27,7 +27,7 @@ function list(site: Site): string {
   return planets(site.projects).map((p) =>
     `<li data-id="${p.id}"><a class="list-name" href="${p.url}">${esc(p.name)}</a>` +
     `<p class="list-line">${esc(p.line)}</p>` +
-    `<p class="list-meta">${esc(p.status)} Updated ${fmt(p.updated)}. <a href="${p.repo}">Source</a></p></li>`).join('');
+    `<p class="list-meta">${esc(p.stage)}. ${esc(p.status)} Updated ${fmt(p.updated)}. <a href="${p.repo}">Source</a></p></li>`).join('');
 }
 
 function site(): Plugin {

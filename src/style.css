@@ -18,8 +18,8 @@
 @font-face {
   font-family: "Archivo";
   src: url("/fonts/archivo.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
   font-display: swap;
 }
 /* Fallback sized to Archivo so nothing jumps when the font arrives */
@@ -52,6 +52,25 @@ a { color: inherit; }
 /* ---- stage: flat map, then the scene on top ---------------------------- */
 .stage { position: fixed; inset: 0; z-index: 0; }
 .mast, .key, .foot, .card { z-index: 2; }
+
+/* Scrims behind the corner text. Eased stops (no hard edge where the
+   gradient ends) and interpolated in oklch; the starfield's grain hides banding. */
+.stage::before, .stage::after {
+  content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none;
+}
+.stage::before {
+  top: 0; height: 180px;
+  background: linear-gradient(in oklch to bottom,
+    rgb(10 15 31 / 0.78) 0%, rgb(10 15 31 / 0.66) 19%, rgb(10 15 31 / 0.5) 34%,
+    rgb(10 15 31 / 0.33) 47%, rgb(10 15 31 / 0.18) 60%, rgb(10 15 31 / 0.07) 75%, rgb(10 15 31 / 0) 100%);
+}
+.stage::after {
+  bottom: 0; height: 160px;
+  background: linear-gradient(in oklch to top,
+    rgb(10 15 31 / 0.8) 0%, rgb(10 15 31 / 0.68) 19%, rgb(10 15 31 / 0.51) 34%,
+    rgb(10 15 31 / 0.34) 47%, rgb(10 15 31 / 0.18) 60%, rgb(10 15 31 / 0.07) 75%, rgb(10 15 31 / 0) 100%);
+}
+.labels { z-index: 2; }
 .list { z-index: 1; }
 .flat, .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
@@ -109,7 +128,7 @@ body.has-selection .mast { opacity: 0; }
   pointer-events: none; transition: opacity 160ms var(--ease-out);
 }
 .wordmark { margin: 0 0 8px; font-size: 22px; line-height: 1; font-weight: 720; font-stretch: 125%; letter-spacing: -0.005em; }
-.intro { margin: 0; max-width: 24ch; font-size: 15px; line-height: 1.35; color: var(--paper-dim); }
+.intro { margin: 0; max-width: 26ch; font-size: 16px; line-height: 1.4; color: var(--paper-dim); }
 .key {
   position: fixed; top: max(24px, env(safe-area-inset-top)); right: var(--edge); margin: 0;
   font-size: 12px; line-height: 1.5; color: var(--cool); text-align: right;
@@ -133,7 +152,8 @@ body.has-selection .foot-left { opacity: 0; pointer-events: none; }
   position: fixed; left: var(--edge); bottom: var(--edge-b);
   width: min(360px, calc(100vw - 2 * var(--edge)));
   padding: 22px 22px 20px;
-  background: var(--paper); color: var(--space);
+  background: linear-gradient(in oklch 170deg, #F6F0E4 0%, var(--paper) 45%, #EBE1CE 100%);
+  color: var(--space);
   border-radius: 6px;
   transform-origin: bottom left;
   animation: card-in 240ms var(--ease-out);
@@ -146,6 +166,16 @@ body.has-selection .foot-left { opacity: 0; pointer-events: none; }
   background: none; color: var(--space); cursor: pointer;
 }
 .card-close:hover { background: rgba(10, 15, 31, 0.08); }
+.card-stage {
+  display: inline-block; margin: 0 0 12px; padding: 3px 10px 4px;
+  font-size: 12px; line-height: 1.2; font-weight: 560;
+  border: 1px solid currentColor; border-radius: 999px;
+  /* the tag's own hue, 10% at the top fading to nothing: a tint, not a fill */
+  background: linear-gradient(to bottom, color-mix(in oklch, currentColor 12%, transparent), transparent);
+}
+.card-stage[data-stage="live"] { color: #C4501A; }
+.card-stage[data-stage="prototype"] { color: #3F5FA8; }
+.card-stage[data-stage="finished"] { color: #4A4E5C; }
 .card-name { margin: 0 40px 10px 0; font-size: 30px; line-height: 1; font-weight: 760; font-stretch: 125%; letter-spacing: -0.01em; }
 .card-line { margin: 0 0 10px; font-size: 15px; line-height: 1.45; max-width: 36ch; }
 .card-meta { margin: 0 0 18px; font-size: 13px; color: rgba(10, 15, 31, 0.62); }

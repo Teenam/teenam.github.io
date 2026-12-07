@@ -32,6 +32,9 @@ function select(i: number, fromHash = false) {
     if (!fromHash && location.hash) history.pushState(null, '', location.pathname);
   } else {
     const p = PS[i];
+    const stage = $('card-stage');
+    stage.textContent = p.stage;
+    stage.dataset.stage = p.stage.toLowerCase();
     $('card-name').textContent = p.name;
     $('card-line').textContent = p.line;
     $('card-meta').textContent = `${p.status} Updated ${fmt(p.updated)}.`;
