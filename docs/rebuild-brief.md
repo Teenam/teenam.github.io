@@ -145,6 +145,8 @@ Cost: a small build script that draws the flat map from `projects.json` with the
 
 On branch `rebuild` of `Teenam/teenam.github.io`, started empty (no old code), local copy `~/Developer/teenam.github.io`, dev server `teenam-hub` on port 5200. Live since 2026-12-07: the tree was copied to `main` and deploys through a GitHub Actions workflow; the old site stays on tag `old-site`. Font subset to 35 KB. Gradients are used only where they do a job (eased scrims, a stage-tag tint, a paper falloff), after a side-by-side comparison with mymind; see [[Gradient craft]].
 
+**Scene pass (2026-12-07, live).** Planets wear their apps' colours (Voice Studio coral, Nghe iOS orange, Photos periwinkle) and are sized by app code (119, 60 and 103 KB from GitHub's language stats, log scale). Each has one extra: Photos has rings, Voice Studio two moons, Nghe a satellite. All three have an atmosphere glow and clouds. Labels are 5×7 pixel capitals drawn in the scene. Film ships fly between the planets as pixel sprites (X-wing, Millennium Falcon, TIE fighter, USS Enterprise, Planet Express Ship, Discovery One), credited at `#credits`. Stars take real spectral colours and sizes; three dithered galaxies sit in the background. The sun's name band is tilted toward the default view (it was squashed to 7 px at the phone's steep angle). Orbits are 1.5× faster; the fly-to is slower while the card keeps its speed. Card corners 14 px, button 10 px. JavaScript 13.0 KB compressed (was 7.7 KB); the shader takes about 0.2 ms a frame at 800×500 on the M-series Mac.
+
 | Part | What it does |
 | --- | --- |
 | `projects.json` | Name, intro line, socials, projects. Adding a project is one entry |
@@ -207,6 +209,7 @@ What you asked and what was decided, so a new agent doesn't need the chat.
 | 2026-12-06 | Name teenam; socials Instagram, X (@teenamty) and YouTube; only projects with a usable interface; test three inks | Three planets: Nghe, Voice Studio, photo portfolio. YouTube link still needed |
 | 2026-12-07 | "You haven't added a dithering filter; still unprofessional. Overhaul the design, avoid AI taste" | Nothing had been built yet; the live site was still the old one. Taken as go: rebuilt clean-room on the `rebuild` branch with the dither, the masthead and map key, the paper card, and fly-to with the name wrapped round the planet |
 | 2026-12-07 | Don't make hard rules for the non-AI look; compare against mymind; gradients aren't the tell, bad ones are; subset the font; push live | Tells note rewritten as done-badly vs done-well with a mymind column. [[Gradient craft]] written from mymind, four tutorials and blogs. Stage tag and eased oklch scrims added. Font 90 → 35 KB. Pushed live; old site on tag `old-site` |
+| 2026-12-07 | Pixel labels, faster orbits, slower fly-to, moons/rings/satellites, pop-culture ships as pixel sprites, real star colours, galaxies, size by code, optically consistent corners, the sun's name easy to see, app colours, atmosphere and clouds, no bloat | Challenged the film ships (other people's designs on a public site); you chose them anyway, credited. Size by code: true scale left all three nearly equal, so app code only, log-spread. All built; 13 KB of JavaScript |
 
 ## Related
 - [[Voiceover recording studio app]] — one of the project sites the hub links to, already served under this domain.
