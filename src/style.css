@@ -105,15 +105,18 @@ body.scene-early .flat { visibility: hidden; }
 .label {
   position: absolute; left: 0; top: 0;
   pointer-events: auto;
-  border: 0; background: none; padding: 6px 4px; margin: 0;
+  border: 0; background: none; padding: 0; margin: 0;
+  width: var(--w); height: 18px; text-align: left; overflow: hidden;
   color: var(--paper);
-  font: inherit; font-size: 14px; font-weight: 560; font-stretch: 112%;
-  line-height: 1; white-space: nowrap; cursor: pointer;
-  transform: translate3d(var(--x), var(--y), 0) translateY(-50%);
+  font: inherit; font-size: 13px; font-weight: 600; font-stretch: 112%;
+  line-height: 18px; white-space: nowrap; cursor: pointer;
+  transform: translate3d(var(--x), var(--y), 0);
   opacity: 0;
   transition: opacity 300ms var(--ease-out), color 120ms var(--ease-out);
 }
 body.labels-on .label { opacity: 1; }
+/* once the scene runs it draws the names itself, in pixel capitals */
+body.scene-on .label { color: transparent; }
 .label:hover, .label[aria-current="true"] { color: var(--sun); }
 body.has-selection .label { opacity: 0; pointer-events: none; }
 body.has-selection .mast { opacity: 0; }
@@ -156,7 +159,7 @@ body.has-selection .foot-left { opacity: 0; pointer-events: none; }
   padding: 22px 22px 20px;
   background: linear-gradient(in oklch 170deg, #F6F0E4 0%, var(--paper) 45%, #EBE1CE 100%);
   color: var(--space);
-  border-radius: 6px;
+  border-radius: 14px;
   transform-origin: bottom left;
   animation: card-in 240ms var(--ease-out);
 }
@@ -185,7 +188,7 @@ body.has-selection .foot-left { opacity: 0; pointer-events: none; }
 .button-primary {
   display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px;
   background: var(--space); color: var(--paper); text-decoration: none;
-  border-radius: 3px; font-weight: 600; font-size: 15px;
+  border-radius: 10px; font-weight: 600; font-size: 15px;
 }
 .button-primary:hover { background: #1B2440; }
 .button-plain { color: var(--space); font-size: 14px; text-underline-offset: 3px; }
@@ -206,6 +209,8 @@ body.list-on .list { visibility: visible; opacity: 1; transition: opacity 200ms 
 .list-name:hover { color: var(--sun); }
 .list-line { margin: 12px 0 6px; max-width: 52ch; font-size: 16px; }
 .list-meta { margin: 0; font-size: 13px; color: var(--paper-dim); }
+.credits { max-width: 640px; margin: 40px auto 0; font-size: 12px; line-height: 1.6; color: var(--paper-dim); }
+.credits a { color: inherit; }
 body.list-on .labels, body.list-on .card { visibility: hidden; }
 /* Without JavaScript the list is the page */
 html:not(.js) .list { position: static; visibility: visible; opacity: 1; background: none; }
@@ -216,7 +221,7 @@ html:not(.js) .text-button { display: none; }
 
 @media (max-width: 560px) {
   .key { display: none; }
-  .card { left: 0; right: 0; bottom: 0; width: auto; border-radius: 10px 10px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+  .card { left: 0; right: 0; bottom: 0; width: auto; border-radius: 18px 18px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
   .socials { gap: 14px; }
 }
 

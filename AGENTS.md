@@ -7,4 +7,4 @@ This branch (`rebuild`) is the clean-room rebuild of https://teenam.github.io/. 
 3. Projects, socials and the intro line live in `projects.json`. Adding a project is one entry there.
 4. Check performance after any visual change: scene JavaScript under 60 KB gzipped (it is about 8 KB), one canvas pixel per CSS pixel, drawing stops when nothing moves.
 
-Commands: `npm run dev` (local server), `npm run build` (type-check and build to `dist/`), `node scripts/bluenoise.mjs` (regenerate the noise texture; not normally needed).
+Commands: `npm run dev` (local server), `npm run build` (type-check and build to `dist/`), `npm run sizes` (refresh each project's `code` bytes from GitHub; planet sizes follow), `node scripts/bluenoise.mjs` (regenerate the noise texture; not normally needed).
