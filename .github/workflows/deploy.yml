@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -27,6 +28,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Look each project up by repo id so a renamed repo can't leave a dead link.
+      - run: node scripts/sync-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

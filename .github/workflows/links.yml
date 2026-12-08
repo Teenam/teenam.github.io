@@ -1,8 +1,8 @@
 name: Check links
 
-# Every project link on the hub points at another repo's Pages site. Renaming or
-# deleting that repo breaks the link without touching this repo, so this runs
-# daily as well as on every change, and opens an issue when a scheduled run fails.
+# Backstop. sync.yml follows renames by repo id; this catches what it can't:
+# a deleted or private repo, Pages turned off, a page that errors. Runs on every
+# change and daily, and opens an issue when a scheduled run fails.
 on:
   push:
   pull_request:
@@ -24,6 +24,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node scripts/sync-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npm run build
       # The links are baked into dist/index.html at build time, so check what ships.
       # Instagram and X refuse automated requests (403/429), so they are skipped.

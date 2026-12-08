@@ -4,7 +4,7 @@
 export type Extra = 'moons' | 'rings' | 'satellite' | 'none';
 export type Project = {
   id: string; name: string; line: string; stage: 'Live' | 'Prototype' | 'Finished'; status: string; updated: string;
-  url: string; repo: string; code: number; colors: [string, string, string]; pattern: number; extra: Extra; clouds: number;
+  url: string; repo: string; repoId?: number; code: number; colors: [string, string, string]; pattern: number; extra: Extra; clouds: number;
 };
 export type Site = { name: string; intro: string; socials: { label: string; url: string }[]; projects: Project[] };
 export type Planet = Project & { orbit: number; radius: number; reach: number; phase: number; speed: number };

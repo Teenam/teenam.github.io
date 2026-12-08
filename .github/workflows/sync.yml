@@ -1,0 +1,52 @@
+name: Sync project links
+
+# The hub links to other repos' Pages sites, whose addresses come from repo names.
+# Each project in projects.json carries its repo's id, which survives a rename.
+# Every hour this looks each id up; if a name changed it commits the new address
+# (plus a redirect from the old one) and redeploys, so the hub follows renames on
+# its own. A repo that is gone or has Pages off fails this run, which GitHub emails.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.commit.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/sync-repos.mjs --strict
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - id: commit
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard public)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add projects.json public
+          git commit -m "Follow a renamed project repo"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+  # A push made with the workflow token doesn't start deploy.yml, so call it here.
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
