@@ -35,7 +35,7 @@ jobs:
             --max-retries 3
             --root-dir ${{ github.workspace }}/dist
             --exclude 'instagram\.com'
-            --exclude '(^|\.)x\.com'
+            --exclude '^https?://(www\.)?x\.com/'
             dist/index.html
           fail: ${{ github.event_name != 'schedule' }}
       - if: github.event_name == 'schedule' && steps.lychee.outputs.exit_code != 0
