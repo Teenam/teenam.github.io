@@ -8,3 +8,9 @@ This branch (`rebuild`) is the clean-room rebuild of https://teenam.github.io/. 
 4. Check performance after any visual change: scene JavaScript under 60 KB gzipped (it is about 8 KB), one canvas pixel per CSS pixel, drawing stops when nothing moves.
 
 Commands: `npm run dev` (local server), `npm run build` (type-check and build to `dist/`), `npm run sizes` (refresh each project's `code` bytes from GitHub; planet sizes follow), `node scripts/bluenoise.mjs` (regenerate the noise texture; not normally needed).
+
+## Who writes the code (T3 Code)
+- Claude Opus orchestrates: plans, splits the work, writes each brief and reviews.
+- Code writing, reading big files, PDFs and transcripts, research fetches and bulk edits go to Antigravity with the model gemini-4-neon-high through delegate_task, in a worktree when it edits.
+- Review Gemini's diff before anything merges. If a brief fails twice, rewrite the brief instead of looping.
+- Judgment, plans and anything sent or published stay with Claude.
