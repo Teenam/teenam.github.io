@@ -1,0 +1,49 @@
+name: Check links
+
+# Backstop. sync.yml follows renames by repo id; this catches what it can't:
+# a deleted or private repo, Pages turned off, a page that errors. Runs on every
+# change and daily, and opens an issue when a scheduled run fails.
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/sync-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npm run build
+      # The links are baked into dist/index.html at build time, so check what ships.
+      # Instagram and X refuse automated requests (403/429), so they are skipped.
+      - id: lychee
+        uses: lycheeverse/lychee-action@v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --max-retries 3
+            --root-dir ${{ github.workspace }}/dist
+            --exclude 'instagram\.com'
+            --exclude '^https?://(www\.)?x\.com/'
+            dist/index.html
+          fail: ${{ github.event_name != 'schedule' }}
+      - if: github.event_name == 'schedule' && steps.lychee.outputs.exit_code != 0
+        uses: peter-evans/create-issue-from-file@v6
+        with:
+          title: Broken link on the hub
+          content-filepath: ./lychee/out.md
+          labels: broken-link

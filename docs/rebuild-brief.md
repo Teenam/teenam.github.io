@@ -24,7 +24,7 @@ What was read: the README, `public/config.json`, `package.json`, the commit mess
 
 ## What it is for
 
-One job: **a front door to everything you make.** Someone lands on `teenam.github.io`, sees all your projects at once as one picture, and can open any of them in a click. Your project sites already live under this domain, for example `teenam.github.io/voice-studio` ([[Voiceover recording studio app]]) and `teenam.github.io/kiku-poc` ([[Japanese immersion feed app]]), so the hub is the map that ties them together.
+One job: **a front door to everything you make.** Someone lands on `teenam.github.io`, sees all your projects at once as one picture, and can open any of them in a click. Your project sites already live under this domain, for example `teenam.github.io/voice-studio` ([[Voiceover recording studio app]]) and `teenam.github.io/nghe` ([[Japanese immersion feed app]]), so the hub is the map that ties them together.
 
 ## What it does now
 
@@ -182,7 +182,7 @@ Then stop until you say go.
 
 | Project | Live at | On the hub? |
 | --- | --- | --- |
-| Nghe, Japanese clip feed ([[Japanese immersion feed app]]) | `teenam.github.io/kiku-poc/` | Yes |
+| Nghe, Japanese clip feed ([[Japanese immersion feed app]]) | `teenam.github.io/nghe/` (was `kiku-poc/` until the rename on 2026-12-08) | Yes |
 | Voice Studio ([[Voiceover recording studio app]]) | `teenam.github.io/voice-studio/` | Yes |
 | Photo portfolio (`My-website`) | `teenam.github.io/My-website/` | Yes |
 | `new-site`, `hello-world` | No Pages site (404) | No |
